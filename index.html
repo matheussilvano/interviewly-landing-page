@@ -1,0 +1,1503 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Interviewly — Treine antes da vaga real</title>
+  <meta name="description" content="Interviewly é o simulador de entrevistas com IA. Treine com realismo, receba feedback e chegue preparado na vaga real." />
+  <link rel="icon" href="favicon.png" type="image/png" />
+
+  <style>
+    :root{
+      --petrol-900:#0B2E3A;
+      --petrol-850:#0C3341;
+      --petrol-800:#0E3A49;
+      --petrol-700:#114A5C;
+      --petrol-600:#155F76;
+      --petrol-500:#1B7896;
+
+      --orange-500:#F6B06B; /* laranja pastel */
+      --orange-600:#F29A49;
+
+      --bg:#ffffff;
+      --text:#0F172A;
+      --muted:#475569;
+      --line:#E6EAF0;
+
+      --card:#ffffff;
+      --shadow: 0 18px 50px rgba(2, 20, 26, .10);
+      --shadow2: 0 10px 28px rgba(2, 20, 26, .08);
+
+      --radius: 18px;
+      --radius2: 26px;
+
+      --max: 1120px;
+
+      --navH: 72px;
+    }
+
+    *{ box-sizing:border-box; }
+    html, body{ height:100%; }
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Inter, Arial;
+      color:var(--text);
+      background: var(--bg);
+      overflow-x:hidden;
+      padding-top: var(--navH);
+    }
+
+    /* ===== Background: blobs + grid + subtle parallax ===== */
+    .bg{
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: -3;
+      background:
+        radial-gradient(1100px 560px at 12% 16%, rgba(27,120,150,.10), transparent 56%),
+        radial-gradient(880px 520px at 88% 12%, rgba(246,176,107,.13), transparent 58%),
+        radial-gradient(940px 640px at 72% 86%, rgba(27,120,150,.08), transparent 58%),
+        #fff;
+      transform: translateZ(0);
+    }
+
+    .grid{
+      position: fixed;
+      inset: -60px;
+      pointer-events: none;
+      z-index: -2;
+      opacity:.34;
+      background-image:
+        linear-gradient(to right, rgba(15, 58, 73, .10) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(15, 58, 73, .10) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: radial-gradient(650px 650px at 50% 18%, #000 36%, transparent 76%);
+      animation: gridFloat 10s ease-in-out infinite;
+      transform: translateZ(0);
+    }
+    @keyframes gridFloat{
+      0%,100%{ transform: translateY(0); }
+      50%{ transform: translateY(10px); }
+    }
+
+    .wrap{
+      width: 100%;
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* ===== Navbar ===== */
+    .nav{
+      position: fixed;
+      left: 0;
+      right: 0;
+      top:0;
+      z-index: 50;
+      backdrop-filter: blur(10px);
+      background: rgba(255,255,255,.72);
+      border-bottom: 1px solid rgba(230,234,240,.75);
+    }
+    .nav-inner{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      height: var(--navH);
+      gap:16px;
+    }
+
+    /* ===== Text Logo ===== */
+    .brand{
+      display:flex;
+      align-items:baseline;
+      gap:0;
+      font-weight: 1000;
+      letter-spacing: -0.02em;
+      font-size: 22px;
+      line-height: 1;
+      text-decoration:none;
+      user-select:none;
+      transform-origin: left center;
+      animation: brandPop .9s cubic-bezier(.2,1,.2,1) both;
+    }
+    .brand .interview{
+      color: var(--petrol-800);
+      font-style: italic;
+    }
+    .brand .ly{
+      color: var(--orange-600);
+      font-style: italic;
+    }
+    @keyframes brandPop{
+      from{ transform: translateY(10px) scale(.98); opacity:0; }
+      to{ transform: translateY(0) scale(1); opacity:1; }
+    }
+
+    .nav-links{
+      display:flex;
+      gap:14px;
+      align-items:center;
+    }
+    .nav-links a{
+      text-decoration:none;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 14px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      transition: .18s ease;
+      position: relative;
+    }
+    .nav-links a:hover{
+      color: var(--petrol-800);
+      background: rgba(17,74,92,.06);
+    }
+
+    .nav-cta{
+      display:flex;
+      gap:10px;
+      align-items:center;
+    }
+
+    .btn{
+      border:0;
+      cursor:pointer;
+      font-weight:900;
+      border-radius: 14px;
+      padding: 12px 14px;
+      transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+      text-decoration:none;
+      user-select:none;
+      white-space:nowrap;
+      will-change: transform;
+    }
+    .btn.primary{
+      background: linear-gradient(135deg, var(--petrol-700), var(--petrol-500));
+      color:white;
+      box-shadow: 0 14px 34px rgba(27,120,150,.22);
+    }
+    .btn.primary:hover{
+      transform: translateY(-1px);
+      box-shadow: 0 18px 46px rgba(27,120,150,.28);
+    }
+    .btn.ghost{
+      background: rgba(246,176,107,.10);
+      color: var(--petrol-900);
+      border: 1px solid rgba(246,176,107,.35);
+    }
+    .btn.ghost:hover{
+      transform: translateY(-1px);
+      background: rgba(246,176,107,.14);
+    }
+
+    /* ===== Hero ===== */
+    .hero{
+      padding: 68px 0 28px;
+    }
+    .hero-grid{
+      display:grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 26px;
+      align-items: start;
+    }
+
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      padding: 10px 12px;
+      border: 1px solid rgba(17,74,92,.14);
+      background: rgba(17,74,92,.04);
+      border-radius: 999px;
+      color: var(--petrol-900);
+      font-weight: 900;
+      font-size: 13px;
+    }
+    .dot{
+      width:10px; height:10px; border-radius:999px;
+      background: var(--orange-500);
+      box-shadow: 0 0 0 6px rgba(246,176,107,.18);
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse{
+      0%,100%{ transform: scale(1); opacity:1;}
+      50%{ transform: scale(1.08); opacity:.85;}
+    }
+
+    h1{
+      margin: 14px 0 10px;
+      font-size: clamp(36px, 4.6vw, 58px);
+      letter-spacing: -0.03em;
+      line-height: 1.02;
+      color: var(--petrol-900);
+    }
+    .highlight{
+      background: linear-gradient(120deg, rgba(246,176,107,.0) 0%, rgba(246,176,107,.24) 35%, rgba(246,176,107,.0) 100%);
+      border-radius: 14px;
+      padding: 0 .14em;
+    }
+    .sub{
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--muted);
+      max-width: 58ch;
+      margin: 0 0 18px;
+    }
+
+    .hero-actions{
+      display:flex;
+      flex-wrap:wrap;
+      gap: 12px;
+      align-items:center;
+      margin: 18px 0 16px;
+    }
+
+    .note{
+      display:flex;
+      gap:10px;
+      align-items:flex-start;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .note strong{ color: var(--petrol-900); }
+
+    /* ===== Right panel: demo ===== */
+    .panel{
+      position: relative;
+      background: var(--card);
+      border: 1px solid rgba(230,234,240,.9);
+      border-radius: var(--radius2);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      padding: 18px;
+      transform: translateY(8px);
+      opacity: 0;
+      animation: enterUp 1s cubic-bezier(.2,1,.2,1) .12s both;
+      isolation: isolate;
+    }
+    .panel:before{
+      content:"";
+      position:absolute;
+      inset:-30% -20%;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(27,120,150,.12), transparent 60%),
+        radial-gradient(circle at 82% 32%, rgba(246,176,107,.18), transparent 62%);
+      pointer-events:none;
+      z-index:-1;
+    }
+    @keyframes enterUp{
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .panel-top{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      margin-bottom: 12px;
+    }
+    .panel-title{
+      font-weight: 1000;
+      letter-spacing: -.02em;
+      color: var(--petrol-900);
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+    .chip{
+      font-size: 12px;
+      font-weight: 1000;
+      color: var(--petrol-900);
+      background: rgba(246,176,107,.16);
+      border: 1px solid rgba(246,176,107,.35);
+      padding: 6px 10px;
+      border-radius: 999px;
+      white-space:nowrap;
+    }
+
+    .chat{
+      border-radius: 18px;
+      border: 1px solid rgba(230,234,240,.9);
+      background: #fff;
+      overflow:hidden;
+      box-shadow: var(--shadow2);
+    }
+    .chat-header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      padding: 12px 12px;
+      background: linear-gradient(180deg, rgba(17,74,92,.05), rgba(17,74,92,0));
+      border-bottom: 1px solid rgba(230,234,240,.9);
+    }
+    .agent{
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+    .avatar{
+      width: 34px; height: 34px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--petrol-700), var(--petrol-500));
+      position: relative;
+      overflow:hidden;
+      box-shadow: 0 12px 28px rgba(27,120,150,.20);
+    }
+    .avatar:after{
+      content:"";
+      position:absolute;
+      inset:-30%;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.55), transparent 60%);
+      transform: rotate(18deg);
+      animation: shine 2.8s ease-in-out infinite;
+    }
+    @keyframes shine{
+      0%,100%{ transform: translateX(-10%) rotate(18deg); opacity:.7; }
+      50%{ transform: translateX(10%) rotate(18deg); opacity:1; }
+    }
+    .agent .name{
+      font-weight: 1000;
+      color: var(--petrol-900);
+      line-height: 1.1;
+    }
+    .agent .role{
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .status{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--muted);
+    }
+    .status .ping{
+      width:10px; height:10px; border-radius:999px;
+      background: #22c55e;
+      box-shadow: 0 0 0 6px rgba(34,197,94,.15);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    .chat-body{
+      padding: 12px;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      height: 260px;
+      overflow: auto;
+      scrollbar-gutter: stable;
+    }
+
+    .bubble{
+      max-width: 92%;
+      padding: 12px 12px;
+      border-radius: 16px;
+      border: 1px solid rgba(230,234,240,.9);
+      box-shadow: var(--shadow2);
+      font-size: 13px;
+      line-height: 1.45;
+      transform: translateY(6px);
+      opacity: 0;
+      animation: bubbleIn .5s cubic-bezier(.2,1,.2,1) forwards;
+    }
+    @keyframes bubbleIn{
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .bubble.ai{
+      background: rgba(17,74,92,.04);
+      border-color: rgba(17,74,92,.14);
+      align-self:flex-start;
+    }
+    .bubble.user{
+      background: rgba(246,176,107,.10);
+      border-color: rgba(246,176,107,.35);
+      align-self:flex-end;
+    }
+    .typing{
+      display:inline-flex;
+      gap:6px;
+      align-items:center;
+      margin-top: 6px;
+      opacity: .9;
+    }
+    .typing span{
+      width: 6px; height: 6px; border-radius:999px;
+      background: rgba(15, 58, 73, .45);
+      animation: blink 1.2s infinite;
+    }
+    .typing span:nth-child(2){ animation-delay:.15s; }
+    .typing span:nth-child(3){ animation-delay:.30s; }
+    @keyframes blink{
+      0%,100%{ transform: translateY(0); opacity:.35; }
+      50%{ transform: translateY(-3px); opacity:1; }
+    }
+
+    .score{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-top: 12px;
+    }
+    .pill{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      padding: 10px 12px;
+      background:#fff;
+      border: 1px solid rgba(230,234,240,.9);
+      border-radius: 14px;
+      min-width: 140px;
+      box-shadow: var(--shadow2);
+    }
+    .pill .k{
+      font-size: 12px;
+      font-weight: 1000;
+      color: var(--muted);
+    }
+    .pill .v{
+      font-weight: 1000;
+      color: var(--petrol-900);
+    }
+    .bar{
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(17,74,92,.10);
+      overflow:hidden;
+      position: relative;
+      margin-top: 6px;
+    }
+    .bar > i{
+      display:block;
+      height:100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--petrol-600), var(--orange-500));
+      border-radius: 999px;
+      transition: width 1.2s cubic-bezier(.2,1,.2,1);
+    }
+
+    /* ===== Sections ===== */
+    section{ padding: 46px 0; }
+    .section-title{
+      font-size: 26px;
+      letter-spacing: -.02em;
+      color: var(--petrol-900);
+      margin: 0 0 10px;
+    }
+    .section-sub{
+      margin:0 0 20px;
+      color: var(--muted);
+      line-height: 1.6;
+      max-width: 75ch;
+    }
+
+    .cards{
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    .card{
+      background: var(--card);
+      border: 1px solid rgba(230,234,240,.95);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow2);
+      padding: 16px;
+      position: relative;
+      overflow:hidden;
+      transform: translateY(16px);
+      opacity:0;
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+    .card:hover{
+      transform: translateY(-2px);
+      box-shadow: 0 18px 46px rgba(2, 20, 26, .12);
+    }
+    .card:before{
+      content:"";
+      position:absolute;
+      inset:-60% -30%;
+      background: radial-gradient(circle at 30% 30%, rgba(246,176,107,.18), transparent 58%);
+      transform: rotate(10deg);
+      opacity:.9;
+      pointer-events:none;
+    }
+    .card h3{
+      margin: 0 0 8px;
+      color: var(--petrol-900);
+      font-size: 16px;
+      letter-spacing: -.01em;
+      position: relative;
+      font-weight: 1000;
+    }
+    .card p{
+      margin:0;
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 14px;
+      position: relative;
+    }
+    .mini{
+      display:flex;
+      gap:10px;
+      margin-top: 12px;
+      flex-wrap:wrap;
+      position: relative;
+    }
+    .tag{
+      font-size: 12px;
+      font-weight: 1000;
+      color: var(--petrol-900);
+      background: rgba(17,74,92,.06);
+      border: 1px solid rgba(17,74,92,.14);
+      padding: 8px 10px;
+      border-radius: 999px;
+    }
+    .tag.orange{
+      background: rgba(246,176,107,.16);
+      border-color: rgba(246,176,107,.40);
+    }
+
+    /* Reveal animation */
+    .reveal{
+      animation: revealIn .8s cubic-bezier(.2,1,.2,1) forwards;
+    }
+    @keyframes revealIn{
+      to { transform: translateY(0); opacity:1; }
+    }
+
+    /* ===== Roadmap (Timeline) ===== */
+    .roadmap{
+      position: relative;
+      display:flex;
+      flex-direction:column;
+      gap: 18px;
+      padding-left: 34px;
+    }
+    .roadmap:before{
+      content:"";
+      position:absolute;
+      left: 22px;
+      top: 6px;
+      bottom: 6px;
+      width: 2px;
+      background: linear-gradient(180deg, rgba(17,74,92,.35), rgba(17,74,92,.08));
+    }
+    .step{
+      border: 1px solid rgba(230,234,240,.95);
+      background:#fff;
+      border-radius: var(--radius);
+      padding: 16px 16px 16px 18px;
+      box-shadow: var(--shadow2);
+      position: relative;
+      overflow:hidden;
+      transform: translateY(16px);
+      opacity:0;
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+    .step:before{
+      display:none;
+    }
+    .step:hover{
+      transform: translateY(-2px);
+      box-shadow: 0 18px 46px rgba(2, 20, 26, .12);
+    }
+    .step.here{
+      border-color: rgba(17,74,92,.45);
+      background: linear-gradient(180deg, rgba(17,74,92,.05), rgba(17,74,92,.02));
+      box-shadow: 0 22px 52px rgba(17,74,92,.14);
+    }
+    .step.locked{
+      background: linear-gradient(180deg, rgba(248,250,252,.85), rgba(241,245,249,.85));
+      border-color: rgba(226,232,240,.9);
+      color: #64748b;
+      box-shadow: 0 10px 24px rgba(2, 20, 26, .06);
+      filter: grayscale(.1);
+    }
+    .step.locked:hover{
+      transform: none;
+      box-shadow: 0 10px 24px rgba(2, 20, 26, .06);
+    }
+    .step.locked:after{
+      content:"";
+      position:absolute;
+      inset:0;
+      background: repeating-linear-gradient(
+        135deg,
+        rgba(148,163,184,.10) 0px,
+        rgba(148,163,184,.10) 10px,
+        rgba(255,255,255,0) 10px,
+        rgba(255,255,255,0) 20px
+      );
+      pointer-events:none;
+    }
+    .step.locked .num{
+      background: linear-gradient(135deg, #94a3b8, #64748b);
+      box-shadow: 0 10px 20px rgba(100,116,139,.18);
+    }
+    .step.locked h4,
+    .step.locked ul,
+    .step.locked .when{
+      opacity:.75;
+    }
+    .here-arrow{
+      position:absolute;
+      right: 16px;
+      top: 14px;
+      background: linear-gradient(135deg, var(--petrol-700), var(--petrol-500));
+      color:#fff;
+      font-size: 12px;
+      font-weight: 1100;
+      padding: 8px 12px;
+      border-radius: 999px;
+      box-shadow: 0 12px 26px rgba(17,74,92,.22);
+    }
+    .here-arrow:after{
+      content:"";
+      position:absolute;
+      right: 100%;
+      top: 50%;
+      transform: translateY(-50%);
+      border-width: 7px;
+      border-style: solid;
+      border-color: transparent var(--petrol-600) transparent transparent;
+    }
+    .step .top{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      margin-bottom: 10px;
+      flex-wrap:wrap;
+    }
+    .step .num{
+      min-width: 38px;
+      height: 38px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--petrol-700), var(--petrol-500));
+      color:#fff;
+      font-weight: 1100;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      box-shadow: 0 12px 28px rgba(27,120,150,.18);
+    }
+    .step .when{
+      font-size: 12px;
+      font-weight: 1000;
+      color: var(--petrol-900);
+      background: rgba(246,176,107,.16);
+      border: 1px solid rgba(246,176,107,.35);
+      padding: 7px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .step h4{
+      margin:0 0 8px;
+      color: var(--petrol-900);
+      letter-spacing: -.01em;
+      font-weight: 1000;
+    }
+    .step ul{
+      margin:0;
+      padding-left: 18px;
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 14px;
+    }
+
+    /* ===== Lead form ===== */
+    .lead{ padding: 56px 0 68px; }
+    .lead-box{
+      border-radius: 28px;
+      border: 1px solid rgba(230,234,240,.95);
+      box-shadow: var(--shadow);
+      background: #fff;
+      overflow:hidden;
+      position: relative;
+      transform: translateY(16px);
+      opacity:0;
+    }
+    .lead-box.reveal{ animation: revealIn .8s cubic-bezier(.2,1,.2,1) forwards; }
+    .lead-box:before{
+      content:"";
+      position:absolute;
+      inset: -30% -20%;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(27,120,150,.16), transparent 60%),
+        radial-gradient(circle at 80% 30%, rgba(246,176,107,.22), transparent 62%);
+      pointer-events:none;
+    }
+    .lead-inner{
+      position: relative;
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      padding: 18px;
+    }
+    .lead-copy{
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(17,74,92,.04);
+      border: 1px solid rgba(17,74,92,.12);
+    }
+    .lead-copy h3{
+      margin: 0 0 8px;
+      color: var(--petrol-900);
+      letter-spacing: -.02em;
+      font-size: 20px;
+      font-weight: 1100;
+    }
+    .lead-copy p{
+      margin: 0 0 12px;
+      color: var(--muted);
+      line-height: 1.65;
+      font-size: 14px;
+    }
+    .bullets{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      margin-top: 12px;
+    }
+    .bullet{
+      display:flex;
+      gap:10px;
+      align-items:flex-start;
+      padding: 10px 12px;
+      background:#fff;
+      border: 1px solid rgba(230,234,240,.95);
+      border-radius: 16px;
+      box-shadow: var(--shadow2);
+    }
+    .bullet .mark{
+      width: 10px; height: 10px; border-radius:999px;
+      background: var(--orange-500);
+      box-shadow: 0 0 0 6px rgba(246,176,107,.18);
+      margin-top: 4px;
+      flex: 0 0 auto;
+    }
+    .bullet strong{
+      display:block;
+      color: var(--petrol-900);
+      font-size: 13px;
+      margin-bottom: 2px;
+      font-weight: 1000;
+    }
+    .bullet span{
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    form{
+      padding: 14px;
+      border-radius: 18px;
+      border: 1px solid rgba(230,234,240,.95);
+      background: #fff;
+      box-shadow: var(--shadow2);
+    }
+    .row{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    label{
+      display:block;
+      font-weight: 1000;
+      color: var(--petrol-900);
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+    input, select, textarea{
+      width:100%;
+      padding: 12px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(230,234,240,.95);
+      outline: none;
+      font-size: 14px;
+      transition: .18s ease;
+      background:#fff;
+      color: var(--text);
+    }
+    input:focus, select:focus, textarea:focus{
+      border-color: rgba(27,120,150,.55);
+      box-shadow: 0 0 0 6px rgba(27,120,150,.10);
+    }
+    textarea{ min-height: 96px; resize: vertical; }
+    .form-actions{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      margin-top: 10px;
+      flex-wrap:wrap;
+    }
+    .hint{
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .toast{
+      margin-top: 10px;
+      display:none;
+      padding: 12px 12px;
+      border-radius: 14px;
+      font-weight: 1000;
+      border: 1px solid rgba(34,197,94,.35);
+      background: rgba(34,197,94,.10);
+      color: #166534;
+    }
+    .toast.err{
+      border-color: rgba(239,68,68,.35);
+      background: rgba(239,68,68,.08);
+      color: #7f1d1d;
+    }
+
+    /* ===== Footer ===== */
+    footer{
+      padding: 26px 0 40px;
+      color: var(--muted);
+      border-top: 1px solid rgba(230,234,240,.9);
+      margin-top: 22px;
+    }
+    .foot{
+      display:flex;
+      align-items:flex-start;
+      justify-content:flex-start;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+    .foot-brand{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+    }
+    .foot-line{
+      display:flex;
+      align-items:center;
+      gap:6px;
+      color: var(--petrol-900);
+      font-weight: 1000;
+      font-size: 14px;
+    }
+    .foot-domain{
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .foot a{
+      color: var(--petrol-700);
+      text-decoration:none;
+      font-weight: 1000;
+    }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 980px){
+      .hero-grid{ grid-template-columns: 1fr; }
+      .panel{ order: 2; }
+      .cards{ grid-template-columns: 1fr; }
+      .roadmap{ grid-template-columns: 1fr; }
+      .lead-inner{ grid-template-columns: 1fr; }
+      .nav-links{ display:none; }
+    }
+    @media (max-width: 520px){
+      .row{ grid-template-columns: 1fr; }
+      .btn{ width: 100%; }
+      .nav-cta{ width: 100%; }
+      .nav-inner{ gap:10px; }
+    }
+
+    @media (prefers-reduced-motion: reduce){
+      *{ animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="bg" id="bg"></div>
+  <div class="grid" id="grid"></div>
+
+  <header class="nav" id="nav">
+    <div class="wrap">
+      <div class="nav-inner">
+        <a class="brand" href="#top" data-scroll>
+          <span class="interview">Interview</span><span class="ly">ly</span>
+        </a>
+
+        <nav class="nav-links">
+          <a href="#como" data-scroll>Como funciona?</a>
+          <a href="#diferenciais" data-scroll>Diferenciais</a>
+          <a href="#roadmap" data-scroll>Roadmap</a>
+          <a href="#interesse" data-scroll>V0</a>
+        </nav>
+
+        <div class="nav-cta">
+          <a class="btn ghost" href="https://forms.gle/G7XBhhq2LXGk3KVK6" target="_blank" rel="noopener noreferrer">Responder formulário</a>
+          <a class="btn primary" href="#interesse" data-scroll>Quero ser cliente V0</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="wrap">
+        <div class="hero-grid">
+          <div>
+            <div class="badge">
+              <span class="dot"></span>
+              Em desenvolvimento — V0 em breve
+            </div>
+
+            <h1>Treine antes da <span class="highlight">vaga real</span>.</h1>
+
+            <p class="sub">
+              O Interviewly simula entrevistas com realismo, faz perguntas no nível certo e entrega feedback direto
+              para você evoluir rápido. A ideia é simples: transformar treino em aprovação.
+            </p>
+
+            <div class="hero-actions">
+              <a class="btn primary" href="#interesse" data-scroll>Entrar na lista da V0</a>
+              <a class="btn ghost" href="#como" data-scroll>Ver como funciona</a>
+            </div>
+
+            <div class="note">
+              <div style="width:10px;height:10px;border-radius:999px;background:rgba(27,120,150,.8);margin-top:6px;"></div>
+              <div>
+                <strong>Construindo agora:</strong> uma experiência “startup-grade” para treinar entrevistas com IA.
+                Lançamento por vagas limitadas na V0.
+              </div>
+            </div>
+            <div class="note" style="margin-top:10px;">
+              <div style="width:10px;height:10px;border-radius:999px;background:rgba(246,176,107,.9);margin-top:6px;"></div>
+              <div>
+                <strong>Últimas vagas:</strong> mais de 200 pessoas já entraram na lista de espera.
+              </div>
+            </div>
+          </div>
+
+          <aside class="panel" aria-label="Demonstração do Interviewly">
+            <div class="panel-top">
+              <div class="panel-title">Simulação ao vivo</div>
+              <div class="chip">Feedback em tempo real</div>
+            </div>
+
+            <div class="chat">
+              <div class="chat-header">
+                <div class="agent">
+                  <div class="avatar"></div>
+                  <div>
+                    <div class="name">Entrevistador Interviewly</div>
+                    <div class="role">Modo: Tech + Comportamental</div>
+                  </div>
+                </div>
+                <div class="status">
+                  <span class="ping"></span>
+                  online
+                </div>
+              </div>
+
+              <div class="chat-body" id="demoChat"></div>
+            </div>
+
+            <div class="score">
+              <div class="pill">
+                <div>
+                  <div class="k">Clareza</div>
+                  <div class="bar"><i id="barClareza"></i></div>
+                </div>
+                <div class="v" id="vClareza">0%</div>
+              </div>
+
+              <div class="pill">
+                <div>
+                  <div class="k">Confiança</div>
+                  <div class="bar"><i id="barConfianca"></i></div>
+                </div>
+                <div class="v" id="vConfianca">0%</div>
+              </div>
+
+              <div class="pill">
+                <div>
+                  <div class="k">Profundidade</div>
+                  <div class="bar"><i id="barProf"></i></div>
+                </div>
+                <div class="v" id="vProf">0%</div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section id="como">
+      <div class="wrap">
+        <h2 class="section-title">Como funciona?</h2>
+        <p class="section-sub">
+          Você treina entrevistas como se fosse real. O Interviewly guia a conversa, aprofunda as respostas e entrega
+          um relatório claro do que melhorar.
+        </p>
+
+        <div class="cards">
+          <div class="card" data-reveal>
+            <h3>1) Escolha o contexto</h3>
+            <p>Selecione área, nível e objetivo. O Interviewly ajusta as perguntas e o tom da entrevista.</p>
+            <div class="mini">
+              <span class="tag">Júnior</span>
+              <span class="tag">Pleno</span>
+              <span class="tag orange">Transição</span>
+            </div>
+          </div>
+
+          <div class="card" data-reveal>
+            <h3>2) Simulação realista</h3>
+            <p>Perguntas, follow-ups e pressão no nível certo. Treino que prepara para o dia da entrevista.</p>
+            <div class="mini">
+              <span class="tag">Perguntas reais</span>
+              <span class="tag orange">Modo pressão</span>
+            </div>
+          </div>
+
+          <div class="card" data-reveal>
+            <h3>3) Feedback acionável</h3>
+            <p>Você recebe avaliação objetiva e sugestões diretas para melhorar clareza, confiança e profundidade.</p>
+            <div class="mini">
+              <span class="tag">Notas</span>
+              <span class="tag">Checklist</span>
+              <span class="tag orange">Plano de melhoria</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="diferenciais">
+      <div class="wrap">
+        <h2 class="section-title">Por que isso muda o jogo?</h2>
+        <p class="section-sub">
+          A maioria das pessoas treina “na cabeça”. O Interviewly transforma treino em processo: repetível, mensurável e evolutivo.
+        </p>
+
+        <div class="cards">
+          <div class="card" data-reveal>
+            <h3>Realismo</h3>
+            <p>Entrevistas com ritmo, follow-ups e perguntas que realmente aparecem nos processos seletivos.</p>
+            <div class="mini">
+              <span class="tag">Roteiro inteligente</span>
+              <span class="tag orange">Sem genérico</span>
+            </div>
+          </div>
+
+          <div class="card" data-reveal>
+            <h3>Evolução mensurável</h3>
+            <p>Você vê progresso por sessão e entende exatamente onde está perdendo pontos.</p>
+            <div class="mini">
+              <span class="tag">Dashboard</span>
+              <span class="tag orange">Metas semanais</span>
+            </div>
+          </div>
+
+          <div class="card" data-reveal>
+            <h3>Feedback útil</h3>
+            <p>Menos “motivação”, mais ajustes práticos: estrutura, objetividade, impacto e comunicação.</p>
+            <div class="mini">
+              <span class="tag">Clareza</span>
+              <span class="tag">Impacto</span>
+              <span class="tag orange">Correções diretas</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="roadmap">
+      <div class="wrap">
+        <h2 class="section-title">Roadmap</h2>
+        <p class="section-sub">
+          Lançamento em etapas para entregar valor rápido, validar com usuários reais e evoluir para um produto completo.
+        </p>
+
+        <div class="roadmap">
+          <div class="step here" data-reveal>
+            <div class="here-arrow">Estamos aqui</div>
+            <div class="top">
+              <div class="num">1</div>
+            </div>
+            <h4>Lista de Espera</h4>
+            <ul>
+              <li>Captura de leads</li>
+              <li>Entendimento do público e dores</li>
+              <li>Convite para clientes V0</li>
+            </ul>
+          </div>
+
+          <div class="step locked" data-reveal>
+            <div class="top">
+              <div class="num">2</div>
+              <div class="when">Em breve</div>
+            </div>
+            <h4>MVP</h4>
+            <ul>
+              <li>Entrevista guiada</li>
+              <li>Relatório com notas</li>
+              <li>Liberação dos primeiros testes pros clientes V0</li>
+            </ul>
+          </div>
+
+          <div class="step locked" data-reveal>
+            <div class="top">
+              <div class="num">3</div>
+              <div class="when">Após validação</div>
+            </div>
+            <h4>V1 (experiência completa)</h4>
+            <ul>
+              <li>Disponibilizado para todos</li>
+              <li>Modo pressão</li>
+              <li>Plano de evolução personalizado</li>
+            </ul>
+          </div>
+
+          <div class="step locked" data-reveal>
+            <div class="top">
+              <div class="num">4</div>
+              <div class="when">Escala</div>
+            </div>
+            <h4>Escala</h4>
+            <ul>
+              <li>Voz e experiência imersiva</li>
+              <li>Relatórios exportáveis</li>
+              <li>Perfis de entrevistador variados</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="lead" id="interesse">
+      <div class="wrap">
+        <div class="lead-box" data-reveal>
+          <div class="lead-inner">
+            <div class="lead-copy">
+              <h3>Quero ser cliente V0</h3>
+              <p>
+                O Interviewly ainda está em desenvolvimento. A V0 será liberada em breve para um grupo inicial,
+                com acesso antecipado e prioridade nas novidades.
+              </p>
+
+              <div class="bullets">
+                <div class="bullet">
+                  <div class="mark"></div>
+                  <div>
+                    <strong>Acesso antecipado</strong>
+                    <span>Entre os primeiros a testar antes do lançamento público.</span>
+                  </div>
+                </div>
+                <div class="bullet">
+                  <div class="mark"></div>
+                  <div>
+                    <strong>Influência no produto</strong>
+                    <span>Feedback dos clientes V0 define as próximas features.</span>
+                  </div>
+                </div>
+                <div class="bullet">
+                  <div class="mark"></div>
+                  <div>
+                    <strong>Prioridade no lançamento</strong>
+                    <span>Vagas limitadas. Lista de espera garante prioridade.</span>
+                  </div>
+                </div>
+              </div>
+              <div class="note" style="margin-top:12px;">
+                <div style="width:10px;height:10px;border-radius:999px;background:rgba(246,176,107,.9);margin-top:6px;"></div>
+                <div>
+                  <strong>Últimas vagas:</strong> mais de 200 pessoas já entraram na lista de espera.
+                </div>
+              </div>
+            </div>
+
+            <form id="leadForm" autocomplete="on">
+              <div class="row">
+                <div>
+                  <label for="name">Nome</label>
+                  <input id="name" name="name" placeholder="Seu nome" required />
+                </div>
+                <div>
+                  <label for="email">Email</label>
+                  <input id="email" name="email" type="email" placeholder="seuemail@exemplo.com" required />
+                </div>
+              </div>
+
+              <div class="row">
+                <div>
+                  <label for="area">Área / Cargo alvo</label>
+                  <input id="area" name="area" placeholder="Ex: Suporte, Dados, Comercial..." />
+                </div>
+                <div>
+                  <label for="level">Nível</label>
+                  <select id="level" name="level">
+                    <option value="estagio">Estágio</option>
+                    <option value="junior" selected>Júnior</option>
+                    <option value="pleno">Pleno</option>
+                    <option value="senior">Sênior</option>
+                    <option value="transicao">Transição de carreira</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label for="goal">O que você mais quer melhorar?</label>
+                <textarea id="goal" name="goal" placeholder="Ex: nervosismo, objetividade, storytelling, etc."></textarea>
+              </div>
+
+              <div class="form-actions">
+                <button class="btn primary" type="submit">Quero entrar na lista</button>
+                <button class="btn ghost" type="button" id="copyDomain">Copiar domínio</button>
+              </div>
+
+              <p class="hint">
+                Ao enviar, você entra na lista de espera. Vamos avisar por email quando a V0 abrir.
+              </p>
+
+              <div class="toast" id="toastOk">Cadastro recebido. Você está na lista da V0.</div>
+              <div class="toast err" id="toastErr">Não foi possível enviar. Verifique os campos e tente novamente.</div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="wrap">
+        <div class="foot">
+          <div class="foot-brand">
+            <div class="foot-line">
+              © <span id="year"></span>
+              <span class="brand" style="font-size:14px;font-weight:1000;animation:none;">
+                <span class="interview">Interview</span><span class="ly">ly</span>
+              </span>
+            </div>
+            <div class="foot-domain">— interviewly.com.br</div>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    // ===== Smooth scroll with navbar offset =====
+    function scrollToHash(hash){
+      const el = document.querySelector(hash);
+      if(!el) return;
+      const nav = document.getElementById("nav");
+      const navH = nav ? nav.offsetHeight : 72;
+      const y = el.getBoundingClientRect().top + window.pageYOffset - (navH + 14);
+      window.scrollTo({ top: y, behavior: "smooth" });
+    }
+
+    document.querySelectorAll('a[data-scroll]').forEach(a=>{
+      a.addEventListener("click", (e)=>{
+        const href = a.getAttribute("href");
+        if(!href || !href.startsWith("#")) return;
+        e.preventDefault();
+        history.pushState(null, "", href);
+        scrollToHash(href);
+      });
+    });
+
+    // If page loads with a hash
+    window.addEventListener("load", ()=>{
+      if(location.hash) scrollToHash(location.hash);
+    });
+
+    // ===== Parallax-ish background motion (subtle) =====
+    const bg = document.getElementById("bg");
+    const grid = document.getElementById("grid");
+    window.addEventListener("mousemove", (e)=>{
+      const x = (e.clientX / window.innerWidth) - 0.5;
+      const y = (e.clientY / window.innerHeight) - 0.5;
+      if(bg) bg.style.transform = `translate(${x * 8}px, ${y * 8}px)`;
+      if(grid) grid.style.transform = `translate(${x * 6}px, ${y * 6}px)`;
+    });
+
+    // ===== Demo chat animation =====
+    const demo = [
+      { type: "ai",  text: "Vamos começar. Me conte sobre um projeto que você fez e qual foi seu impacto." },
+      { type: "user", text: "Eu trabalhei em um sistema e melhorei algumas partes do desempenho." },
+      { type: "ai",  text: "Boa direção. Agora deixe isso forte: qual era o problema, o que você fez exatamente e qual foi o resultado em números?" },
+      { type: "ai",  text: "No Interviewly, você treina esse tipo de resposta até ficar natural, clara e convincente." }
+    ];
+
+    const demoChat = document.getElementById("demoChat");
+
+    function bubble(type, text, typing=false){
+      const div = document.createElement("div");
+      div.className = `bubble ${type}`;
+      if(typing){
+        div.innerHTML = `
+          <div style="font-weight:1000;color:var(--petrol-900);margin-bottom:2px;">Interviewly</div>
+          <div class="typing"><span></span><span></span><span></span></div>
+        `;
+      } else {
+        div.textContent = text;
+      }
+      return div;
+    }
+
+    async function runDemo(){
+      if(!demoChat) return;
+      demoChat.innerHTML = "";
+
+      const t = bubble("ai", "", true);
+      demoChat.appendChild(t);
+
+      await new Promise(r => setTimeout(r, 800));
+      t.remove();
+
+      for (let i=0; i<demo.length; i++){
+        const item = demo[i];
+
+        if(item.type === "ai"){
+          const ty = bubble("ai", "", true);
+          demoChat.appendChild(ty);
+          demoChat.scrollTop = demoChat.scrollHeight;
+          await new Promise(r => setTimeout(r, 780));
+          ty.remove();
+        }
+
+        const b = bubble(item.type, item.text);
+        demoChat.appendChild(b);
+        demoChat.scrollTop = demoChat.scrollHeight;
+
+        await new Promise(r => setTimeout(r, item.type === "user" ? 720 : 980));
+      }
+    }
+
+    // ===== Animated score bars (only when panel is visible) =====
+    function setBars(){
+      const values = [
+        { bar: "barClareza", label:"vClareza", v: 86 },
+        { bar: "barConfianca", label:"vConfianca", v: 74 },
+        { bar: "barProf", label:"vProf", v: 81 },
+      ];
+      values.forEach(({bar,label,v})=>{
+        const elBar = document.getElementById(bar);
+        const elLbl = document.getElementById(label);
+        if(elBar) elBar.style.width = v + "%";
+        if(elLbl) elLbl.textContent = v + "%";
+      });
+    }
+
+    // ===== Reveal on scroll (stagger) =====
+    const revealEls = document.querySelectorAll("[data-reveal]");
+    const io = new IntersectionObserver((entries)=>{
+      entries.forEach((e)=>{
+        if(e.isIntersecting){
+          e.target.classList.add("reveal");
+          io.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    revealEls.forEach((el, idx)=>{
+      // stagger
+      el.style.animationDelay = (idx * 90) + "ms";
+      io.observe(el);
+    });
+
+    // Ensure cards/steps become visible even if observer fails
+    setTimeout(()=>{
+      revealEls.forEach(el=>{
+        if(!el.classList.contains("reveal")) el.classList.add("reveal");
+      });
+    }, 2500);
+
+    // ===== Form handling =====
+    const form = document.getElementById("leadForm");
+    const toastOk = document.getElementById("toastOk");
+    const toastErr = document.getElementById("toastErr");
+    const formEndpoint = "https://formsubmit.co/ajax/interviewly2@gmail.com";
+
+    function showToast(el){
+      toastOk.style.display = "none";
+      toastErr.style.display = "none";
+      el.style.display = "block";
+      setTimeout(()=> el.style.display = "none", 5200);
+    }
+
+    function validEmail(email){
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    }
+
+    if(form){
+      form.addEventListener("submit", async (ev)=>{
+        ev.preventDefault();
+
+        const data = {
+          name: document.getElementById("name").value.trim(),
+          email: document.getElementById("email").value.trim(),
+          area: document.getElementById("area").value.trim(),
+          level: document.getElementById("level").value,
+          goal: document.getElementById("goal").value.trim(),
+          createdAt: new Date().toISOString(),
+          _subject: "Novo lead Interviewly (V0)",
+          _captcha: "false"
+        };
+
+        if(!data.name || !data.email || !validEmail(data.email)){
+          showToast(toastErr);
+          return;
+        }
+
+        try{
+          const res = await fetch(formEndpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            body: JSON.stringify(data)
+          });
+          if(!res.ok) throw new Error("send_failed");
+
+          form.reset();
+          showToast(toastOk);
+        } catch(err){
+          showToast(toastErr);
+        }
+      });
+    }
+
+    const copyBtn = document.getElementById("copyDomain");
+    if(copyBtn){
+      copyBtn.addEventListener("click", async ()=>{
+        const text = "interviewly.com.br";
+        try{
+          await navigator.clipboard.writeText(text);
+          const old = toastOk.textContent;
+          toastOk.textContent = "Domínio copiado: interviewly.com.br";
+          showToast(toastOk);
+          setTimeout(()=> toastOk.textContent = old, 1800);
+        } catch {
+          const old = toastErr.textContent;
+          toastErr.textContent = "Não deu pra copiar automaticamente. Domínio: interviewly.com.br";
+          showToast(toastErr);
+          setTimeout(()=> toastErr.textContent = old, 1800);
+        }
+      });
+    }
+
+    // ===== Init =====
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    // Run demo + bars and loop
+    runDemo();
+    setTimeout(setBars, 520);
+    setInterval(runDemo, 12000);
+  </script>
+</body>
+</html>
