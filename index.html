@@ -196,7 +196,7 @@
 
     /* ===== Hero ===== */
     .hero{
-      padding: 68px 0 28px;
+      padding: 100px 0 40px;
     }
     .hero-grid{
       display:grid;
@@ -485,7 +485,7 @@
     }
 
     /* ===== Sections ===== */
-    section{ padding: 46px 0; }
+    section{ padding: 80px 0; }
     .section-title{
       font-size: 26px;
       letter-spacing: -.02em;
@@ -860,6 +860,20 @@
       background: rgba(239,68,68,.08);
       color: #7f1d1d;
     }
+    .success-state{
+      text-align: center;
+      padding: 30px 10px;
+      animation: enterUp .5s ease forwards;
+    }
+    .success-state h3{
+      color: var(--petrol-900);
+      margin-bottom: 10px;
+    }
+    .success-state p{
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 20px;
+    }
 
     /* ===== Footer ===== */
     footer{
@@ -870,8 +884,8 @@
     }
     .foot{
       display:flex;
-      align-items:flex-start;
-      justify-content:flex-start;
+      align-items:center;
+      justify-content:space-between;
       gap:12px;
       flex-wrap:wrap;
     }
@@ -892,6 +906,13 @@
       color: var(--muted);
       font-weight: 700;
       font-size: 14px;
+    }
+    .foot-contact{
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 14px;
+      text-align: right;
+      margin-left: auto;
     }
     .foot a{
       color: var(--petrol-700);
@@ -934,13 +955,11 @@
 
         <nav class="nav-links">
           <a href="#como" data-scroll>Como funciona?</a>
-          <a href="#diferenciais" data-scroll>Diferenciais</a>
-          <a href="#roadmap" data-scroll>Roadmap</a>
-          <a href="#interesse" data-scroll>V0</a>
+          <a href="#diferenciais">Diferenciais</a>
+          <a href="#roadmap">Roadmap</a>
         </nav>
 
         <div class="nav-cta">
-          <a class="btn ghost" href="https://forms.gle/G7XBhhq2LXGk3KVK6" target="_blank" rel="noopener noreferrer">Responder formulário</a>
           <a class="btn primary" href="#interesse" data-scroll>Quero ser cliente V0</a>
         </div>
       </div>
@@ -1259,7 +1278,6 @@
 
               <div class="form-actions">
                 <button class="btn primary" type="submit">Quero entrar na lista</button>
-                <button class="btn ghost" type="button" id="copyDomain">Copiar domínio</button>
               </div>
 
               <p class="hint">
@@ -1286,6 +1304,7 @@
             </div>
             <div class="foot-domain">— interviewly.com.br</div>
           </div>
+          <div class="foot-contact">Contato: interviewly2@gmail.com</div>
         </div>
       </div>
     </footer>
@@ -1300,6 +1319,12 @@
       const navH = nav ? nav.offsetHeight : 72;
       const y = el.getBoundingClientRect().top + window.pageYOffset - (navH + 14);
       window.scrollTo({ top: y, behavior: "smooth" });
+      if(hash === "#interesse"){
+        setTimeout(()=>{
+          const nameInput = document.getElementById("name");
+          if(nameInput) nameInput.focus();
+        }, 520);
+      }
     }
 
     document.querySelectorAll('a[data-scroll]').forEach(a=>{
@@ -1381,7 +1406,7 @@
     }
 
     // ===== Animated score bars (only when panel is visible) =====
-    function setBars(){
+    function setBars(reset = false){
       const values = [
         { bar: "barClareza", label:"vClareza", v: 86 },
         { bar: "barConfianca", label:"vConfianca", v: 74 },
@@ -1390,8 +1415,8 @@
       values.forEach(({bar,label,v})=>{
         const elBar = document.getElementById(bar);
         const elLbl = document.getElementById(label);
-        if(elBar) elBar.style.width = v + "%";
-        if(elLbl) elLbl.textContent = v + "%";
+        if(elBar) elBar.style.width = reset ? "0%" : v + "%";
+        if(elLbl) elLbl.textContent = reset ? "0%" : v + "%";
       });
     }
 
@@ -1439,6 +1464,11 @@
     if(form){
       form.addEventListener("submit", async (ev)=>{
         ev.preventDefault();
+        const submitBtn = form.querySelector('button[type="submit"]');
+        if(submitBtn){
+          submitBtn.textContent = "Enviando...";
+          submitBtn.disabled = true;
+        }
 
         const data = {
           name: document.getElementById("name").value.trim(),
@@ -1453,6 +1483,10 @@
 
         if(!data.name || !data.email || !validEmail(data.email)){
           showToast(toastErr);
+          if(submitBtn){
+            submitBtn.textContent = "Quero entrar na lista";
+            submitBtn.disabled = false;
+          }
           return;
         }
 
@@ -1464,40 +1498,41 @@
           });
           if(!res.ok) throw new Error("send_failed");
 
-          form.reset();
-          showToast(toastOk);
+          form.innerHTML = `
+            <div class="success-state">
+              <h3>Você está na lista!</h3>
+              <p>Para nos ajudar a criar a ferramenta ideal para você, poderia responder nossa pesquisa de 1 minuto?</p>
+              <a href="https://forms.gle/G7XBhhq2LXGk3KVK6" target="_blank" rel="noopener noreferrer" class="btn primary" style="width:100%;">
+                Responder pesquisa de validação
+              </a>
+              <p class="hint" style="margin-top:15px;">Isso nos ajuda muito a priorizar as funções que você precisa.</p>
+            </div>
+          `;
         } catch(err){
           showToast(toastErr);
+          if(submitBtn){
+            submitBtn.textContent = "Quero entrar na lista";
+            submitBtn.disabled = false;
+          }
         }
       });
     }
 
-    const copyBtn = document.getElementById("copyDomain");
-    if(copyBtn){
-      copyBtn.addEventListener("click", async ()=>{
-        const text = "interviewly.com.br";
-        try{
-          await navigator.clipboard.writeText(text);
-          const old = toastOk.textContent;
-          toastOk.textContent = "Domínio copiado: interviewly.com.br";
-          showToast(toastOk);
-          setTimeout(()=> toastOk.textContent = old, 1800);
-        } catch {
-          const old = toastErr.textContent;
-          toastErr.textContent = "Não deu pra copiar automaticamente. Domínio: interviewly.com.br";
-          showToast(toastErr);
-          setTimeout(()=> toastErr.textContent = old, 1800);
-        }
-      });
-    }
+    // Copiar domínio removido
 
     // ===== Init =====
     document.getElementById("year").textContent = new Date().getFullYear();
 
     // Run demo + bars and loop
     runDemo();
-    setTimeout(setBars, 520);
-    setInterval(runDemo, 12000);
+    setBars(false);
+    setInterval(() => {
+      setBars(true);
+      setTimeout(() => {
+        runDemo();
+        setBars(false);
+      }, 500);
+    }, 15000);
   </script>
 </body>
 </html>
