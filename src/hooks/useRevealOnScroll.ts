@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 
-export function useRevealOnScroll(options?: IntersectionObserverInit) {
-  const ref = useRef<HTMLElement | null>(null);
+export function useRevealOnScroll<T extends HTMLElement = HTMLElement>(options?: IntersectionObserverInit) {
+  const ref = useRef<T | null>(null);
   const [isVisible, setIsVisible] = useState(false);
   const prefersReducedMotion = usePrefersReducedMotion();
 

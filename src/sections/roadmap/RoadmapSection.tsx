@@ -57,12 +57,12 @@ type RoadmapStepProps = {
   number: string;
   title: string;
   when: string | null;
-  items: string[];
+  items: readonly string[];
   index: number;
 };
 
 function RoadmapStep({ status, number, title, when, items, index }: RoadmapStepProps) {
-  const { ref, isVisible } = useRevealOnScroll();
+  const { ref, isVisible } = useRevealOnScroll<HTMLDivElement>();
 
   return (
     <motion.div

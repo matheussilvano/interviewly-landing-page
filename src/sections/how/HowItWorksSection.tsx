@@ -38,7 +38,7 @@ const cards = [
 ];
 
 function RevealCard({ index, ...card }: (typeof cards)[number] & { index: number }) {
-  const { ref, isVisible } = useRevealOnScroll();
+  const { ref, isVisible } = useRevealOnScroll<HTMLDivElement>();
 
   return (
     <motion.div

@@ -3,7 +3,7 @@ import { useRevealOnScroll } from "@/hooks/useRevealOnScroll";
 import { LeadForm } from "@/sections/lead/LeadForm";
 
 export function LeadSection() {
-  const { ref, isVisible } = useRevealOnScroll();
+  const { ref, isVisible } = useRevealOnScroll<HTMLDivElement>();
 
   return (
     <section id="interesse" className="section-bleed py-24">

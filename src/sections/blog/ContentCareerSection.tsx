@@ -43,7 +43,7 @@ export function ContentCareerSection() {
 type ContentCardProps = ReturnType<typeof getAllPosts>[number] & { index: number };
 
 function ContentCard({ slug, title, description, tags, readingTime, index }: ContentCardProps) {
-  const { ref, isVisible } = useRevealOnScroll();
+  const { ref, isVisible } = useRevealOnScroll<HTMLDivElement>();
 
   return (
     <motion.div
