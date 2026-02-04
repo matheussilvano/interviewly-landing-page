@@ -18,7 +18,7 @@ const bullets = [
 ];
 
 export function DeepDiveSection() {
-  const { ref, isVisible } = useRevealOnScroll();
+  const { ref, isVisible } = useRevealOnScroll<HTMLDivElement>();
 
   return (
     <section className="section-bleed py-24">
